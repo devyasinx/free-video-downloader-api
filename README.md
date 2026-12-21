@@ -9,7 +9,7 @@
 
 A **100% Free & Unlimited All-in-One Media Downloader REST API** supporting **1,400+ websites** — download **HD Videos (Watermark-Free)**, **MP3 Audio**, **Photo Carousels**, **HD Thumbnails**, and **Social Profile Pictures / Banners** with a **single GET request**.
 
-No API key. No signup. No credit card. No daily quota. Bundled with the **premium crimson-neon [`index.html`](./index.html) web app**, **auto-syncing [`api.txt`](./api.txt) endpoint config**, **1-Click Render / Vercel / Netlify auto-deploy configs**, [`openapi.json`](./openapi.json), [`llms.txt`](./llms.txt), and multi-language code examples.
+No API key. No signup. No credit card. No daily quota. Includes the ready-made **[`index.html`](./index.html) web app**, **instant zero-code `/link/` tester**, **1-Click Render / Vercel / Netlify deployment with custom `web-name` & `web-pic` environment branding**, **auto-syncing [`api.txt`](./api.txt)**, [`openapi.json`](./openapi.json), [`llms.txt`](./llms.txt), and multi-language code examples.
 
 <p align="center">
   <img src="./preview.png" alt="FFX Universal Free Video Downloader Web App Preview" width="420" />
@@ -17,9 +17,36 @@ No API key. No signup. No credit card. No daily quota. Bundled with the **premiu
 
 ---
 
-## One-Click Free Deployment (Zero Configuration)
+## Try Instantly Without Writing Any Code (`/link/`)
 
-Connect this repository to **Render**, **Vercel**, **Netlify**, **Cloudflare Pages**, or **GitHub Pages** — Build Command, Start Command, and Publish Directory are **auto-configured** via [`render.yaml`](./render.yaml), [`package.json`](./package.json), [`vercel.json`](./vercel.json), and [`netlify.toml`](./netlify.toml):
+Do not want to build a website or write code yet? You can **test and download immediately in any browser** by placing any public video, audio, photo, or social profile link right after `/link/`:
+
+```text
+{API_BASE_URL}/link/{ANY_VIDEO_OR_PROFILE_URL}
+```
+
+**Live Quick-Test Examples** *(active API Base URL is always stored in [`api.txt`](./api.txt))*:
+
+- **YouTube Video / Shorts:**
+  ```text
+  https://crrvvh33-hteeg.hf.space/link/https://youtu.be/dQw4w9WgXcQ
+  ```
+- **TikTok / Instagram / Facebook / X / Any Supported Link:**
+  ```text
+  https://crrvvh33-hteeg.hf.space/link/https://www.tiktok.com/@username/video/1234567890
+  ```
+- **HD Profile Picture / Banner (12 Platforms):**
+  ```text
+  https://crrvvh33-hteeg.hf.space/link/https://www.youtube.com/@devyasin
+  ```
+
+> Just paste that URL into your browser address bar — a ready-to-use download page opens automatically with HD Video, MP3 Audio, Thumbnail, and Photo download buttons.
+
+---
+
+## One-Click Free Deployment & Custom Branding (`web-name` & `web-pic`)
+
+Connect this repository to **Render**, **Vercel**, **Netlify**, **Cloudflare Pages**, or **GitHub Pages** — Build Command, Start Command, and Publish Directory are **auto-configured** via [`render.yaml`](./render.yaml), [`build.js`](./build.js), [`package.json`](./package.json), [`vercel.json`](./vercel.json), and [`netlify.toml`](./netlify.toml):
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/devyasinx/free-video-downloader-api)
 &nbsp;
@@ -27,16 +54,27 @@ Connect this repository to **Render**, **Vercel**, **Netlify**, **Cloudflare Pag
 &nbsp;
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/devyasinx/free-video-downloader-api)
 
+### Customize Your Site Name & Profile Picture (No HTML Editing!)
+
+When deploying on **Render**, **Vercel**, **Netlify**, **Railway**, or any Node/static host, open your project's **Environment Variables** tab and add:
+
+| Option | Environment Variable Key | Example Value | What Changes Automatically |
+| --- | --- | --- | --- |
+| **Website Name** | `web-name` *(or `WEB_NAME`)* | `MyVideoHub` | Replaces `FFX` everywhere — page `<title>`, loading screen, animated header logo, FAQ, and footer |
+| **Profile Picture / Logo** | `web-pic` *(or `WEB_PIC`)* | `https://example.com/my-avatar.jpg` | Replaces the header profile picture automatically |
+
+> **Tip for Render:** In your Render Dashboard → **Environment**, enter `web-name` (or `WEB_NAME`) in the **Key** box and your brand name in the **Value** box; enter `web-pic` (or `WEB_PIC`) in the **Key** box and any direct image URL in the **Value** box, then click **Save & Deploy**. Both `web-name`/`web-pic` and `WEB_NAME`/`WEB_PIC` are supported automatically!
+
 ### Hosting Settings Reference (Auto-Detected)
 
 | Hosting Platform | Auto-Config File | Service Type | Build Command | Start Command / Publish Dir |
 | --- | --- | --- | --- | --- |
-| **Render (Recommended — Free Forever)** | [`render.yaml`](./render.yaml) | Blueprint / Static Site | *(empty)* | Publish Directory: `.` |
-| **Render (Web Service)** | [`package.json`](./package.json) + [`server.js`](./server.js) | Node Web Service | `npm install` | `npm start` |
-| **Vercel** | [`vercel.json`](./vercel.json) | Static Site | *(auto)* | Output Directory: `.` |
-| **Netlify** | [`netlify.toml`](./netlify.toml) | Static Site | *(empty)* | Publish Directory: `.` |
-| **Cloudflare Pages** | Automatic | Static Site | *(empty)* | Output Directory: `.` |
-| **GitHub Pages / cPanel** | [`index.html`](./index.html) | Static Site | None | Upload `index.html` to root |
+| **Render (Recommended — Free Forever)** | [`render.yaml`](./render.yaml) | Blueprint / Static Site | `node build.js` | Publish Directory: `.` |
+| **Render (Web Service)** | [`package.json`](./package.json) + [`server.js`](./server.js) | Node Web Service | `npm run build` | `npm start` |
+| **Vercel** | [`vercel.json`](./vercel.json) | Static Site | `node build.js` | Output Directory: `.` |
+| **Netlify** | [`netlify.toml`](./netlify.toml) | Static Site | `node build.js` | Publish Directory: `.` |
+| **Cloudflare Pages** | Automatic | Static Site | `node build.js` | Output Directory: `.` |
+| **GitHub Pages / cPanel** | [`index.html`](./index.html) | Static Site | None | Upload `index.html` + `config.js` |
 
 > **Auto-Syncing API Host (`api.txt`):** [`index.html`](./index.html) never hardcodes the API server URL. It automatically reads the active API origin from [`api.txt`](https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt). If the API ever migrates to a new host, every deployed website and app reading `api.txt` updates automatically with zero redeployment!
 
@@ -56,12 +94,13 @@ Connect this repository to **Render**, **Vercel**, **Netlify**, **Cloudflare Pag
 
 | File | Description |
 | --- | --- |
-| [`index.html`](./index.html) | **Main Premium Crimson Web App** — Single self-contained HTML frontend with theme switcher, direct in-page streaming downloads (HD Video, MP3 Audio, Photo Carousels, HD Thumbnails, Profile Pics), and automatic `api.txt` endpoint sync. |
+| [`index.html`](./index.html) | **Main Web App** — Single-page downloader with custom profile logo, color theme switcher, built-in **GUIDE** tab (how to download + `/link/` tester), direct in-page streaming downloads (HD Video, MP3 Audio, Photo Carousels, HD Thumbnails, Profile Pics), `web-name` / `web-pic` branding, and automatic `api.txt` endpoint sync. |
 | [`api.txt`](./api.txt) | **Live API Endpoint Config** — Plain-text file containing the active API Base URL. Read this file dynamically in your own frontend/apps so your site never breaks on host updates. |
-| [`render.yaml`](./render.yaml) | **Render Blueprint** — Auto-configures free Render Static Site deployment with zero manual commands. |
-| [`package.json`](./package.json) & [`server.js`](./server.js) | **Zero-Dependency Node Server** — Auto-sets Build (`npm install`) & Start (`npm start`) commands if deployed as a Render Web Service, Railway, or Koyeb app. |
-| [`vercel.json`](./vercel.json) & [`netlify.toml`](./netlify.toml) | **Vercel & Netlify Auto-Deploy Configs** — Zero-config static hosting rules and clean headers. |
-| [`preview.png`](./preview.png) | **UI Preview** — Visual preview of the ready-made crimson `index.html` interface. |
+| [`build.js`](./build.js) & [`config.js`](./config.js) | **Environment Branding Builder** — Reads `web-name` / `WEB_NAME` and `web-pic` / `WEB_PIC` during static builds on Render, Vercel, Netlify, or Cloudflare Pages. |
+| [`render.yaml`](./render.yaml) | **Render Blueprint** — Auto-configures free Render Static Site deployment with `buildCommand: node build.js` and customizable `WEB_NAME` / `WEB_PIC` variables. |
+| [`package.json`](./package.json) & [`server.js`](./server.js) | **Zero-Dependency Node Server** — Dynamically injects `web-name` and `web-pic` on every request for Render Web Services, Railway, Koyeb, or VPS hosts. |
+| [`vercel.json`](./vercel.json) & [`netlify.toml`](./netlify.toml) | **Vercel & Netlify Auto-Deploy Configs** — Runs `node build.js` automatically with clean static headers and routing. |
+| [`preview.png`](./preview.png) | **UI Preview** — Visual preview of the ready-made `index.html` interface. |
 | [`openapi.json`](./openapi.json) | **OpenAPI 3.0.3 Spec** — Machine-readable REST API specification for Swagger, Postman, Insomnia, and SDK generators. |
 | [`llms.txt`](./llms.txt) | **AI Agent Guide** — Concise reference following the `llms.txt` standard for ChatGPT, Claude, Gemini, Cursor, and Copilot. |
 | [`examples/`](./examples/) | **Starter Code Examples** — Ready-to-run snippets for JavaScript, Node.js, Python, PHP, cURL, and Flutter/Dart. |
@@ -78,7 +117,7 @@ https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.t
 | Method | Endpoint | Response | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `{API_BASE}/ffx/{ENCODED_MEDIA_URL}` | `application/json` | Extract direct HD video, MP3 audio, photo carousel, thumbnail, or profile picture links as structured JSON |
-| `GET` | `{API_BASE}/link/{MEDIA_URL}` | `text/html` | Instant ready-to-use hosted download page for any supported media or profile link |
+| `GET` | `{API_BASE}/link/{MEDIA_URL}` | `text/html` | Instant ready-to-use hosted download page for any supported media or profile link (no coding needed) |
 
 ---
 

@@ -8,13 +8,15 @@
 
 ## Public Endpoints
 - `GET {API_ORIGIN}/ffx/{ENCODED_MEDIA_URL}`: Returns structured JSON with direct media download links (`best`, `links[]`, `slides[]`), title (`caption`), `author`, `cover` thumbnail, `avatar`, and media `type` (`"video"`, `"photo"`, or `"photos"`). Send `Accept: application/json`. Recommended client timeout: `60000` ms.
-- `GET {API_ORIGIN}/link/{MEDIA_URL}`: Instant ready-to-use hosted HTML download page for any supported media or profile URL (no frontend code required).
+- `GET {API_ORIGIN}/link/{MEDIA_URL}`: Instant ready-to-use hosted HTML download page for any supported media or profile URL — zero coding required; users can paste any media URL directly after `/link/` in any browser to test and download immediately.
 
-## One-Click Deployment Configs Included
-- `render.yaml`: Auto-configures Render Free Static Site (`buildCommand: ""`, `staticPublishPath: "."`).
-- `package.json` + `server.js`: Zero-dependency Node.js server (`npm start` -> `node server.js`) for Render Web Services, Railway, Koyeb, or VPS hosts.
-- `vercel.json`: Auto-configures Vercel static hosting.
-- `netlify.toml`: Auto-configures Netlify (`publish = "."`).
+## One-Click Deployment & Custom Environment Branding
+- Set `web-name` (or `WEB_NAME`) in Render, Vercel, Netlify, or Node environment variables to automatically replace `FFX` across the entire website (`<title>`, preloader, header logo, FAQ, and footer).
+- Set `web-pic` (or `WEB_PIC`) in Render, Vercel, Netlify, or Node environment variables to any image URL to automatically replace the header profile picture.
+- `render.yaml`: Auto-configures Render Free Static Site (`buildCommand: node build.js`, `staticPublishPath: "."`, with `WEB_NAME` and `WEB_PIC` envVars).
+- `build.js` + `config.js`: Zero-dependency static build script generating runtime site branding config.
+- `package.json` + `server.js`: Zero-dependency Node.js server (`npm start` -> `node server.js`) injecting `web-name` and `web-pic` dynamically at runtime.
+- `vercel.json` & `netlify.toml`: Auto-configure Vercel and Netlify builds (`node build.js`) and static publishing.
 
 ## Supported Platforms (1,400+ Websites)
 - Core Social & Video: YouTube (Videos, Shorts, Music), TikTok (Watermark-Free Video, Photo Carousels, MP3), Instagram (Reels, Posts, Carousels), Facebook (Reels, Watch, Videos), X / Twitter, Threads, Reddit (Muxed Video+Audio, Photos, Galleries), Likee.
@@ -32,10 +34,10 @@
 - Fair-use policy: 100% free and unlimited; never blocked unless spamming/abusing.
 
 ## Repository Files
-- [README.md](./README.md): Complete documentation, 1-click deploy buttons, examples, supported platforms, and fair-use policy.
-- [index.html](./index.html): Main crimson-neon standalone web application (auto-syncs API origin from `api.txt`).
+- [README.md](./README.md): Complete documentation, instant `/link/` quick-test examples, 1-click deploy buttons, `web-name` & `web-pic` environment branding guide, examples, supported platforms, and fair-use policy.
+- [index.html](./index.html): Main standalone web application preserving original design & profile logo, with built-in GUIDE tab and automatic `api.txt` endpoint sync.
 - [api.txt](./api.txt): Live API Base URL configuration file.
-- [render.yaml](./render.yaml), [package.json](./package.json), [server.js](./server.js), [vercel.json](./vercel.json), [netlify.toml](./netlify.toml): Auto-deploy configs.
+- [build.js](./build.js), [config.js](./config.js), [render.yaml](./render.yaml), [package.json](./package.json), [server.js](./server.js), [vercel.json](./vercel.json), [netlify.toml](./netlify.toml): Auto-deploy & environment-branding configs.
 - [openapi.json](./openapi.json): OpenAPI 3.0.3 machine-readable REST specification.
 - [preview.png](./preview.png): Visual UI screenshot of `index.html`.
 - [examples/](./examples/): Ready-to-run code examples in JavaScript, Node.js, Python, PHP, cURL, and Flutter/Dart.

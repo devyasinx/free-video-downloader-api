@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node build.js",
+  "outputDirectory": ".",
   "cleanUrls": true,
   "headers": [
     {
@@ -13,9 +15,15 @@
         { "key": "Access-Control-Allow-Origin", "value": "*" },
         { "key": "Cache-Control", "value": "no-cache" }
       ]
+    },
+    {
+      "source": "/config.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
     }
   ],
   "rewrites": [
-    { "source": "/((?!api\\.txt|llms\\.txt|openapi\\.json|preview\\.png).*)", "destination": "/index.html" }
+    { "source": "/((?!api\\.txt|config\\.js|llms\\.txt|openapi\\.json|preview\\.png).*)", "destination": "/index.html" }
   ]
 }

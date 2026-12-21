@@ -2,8 +2,13 @@ services:
   - type: web
     name: ffx-video-downloader
     runtime: static
-    buildCommand: ""
+    buildCommand: node build.js
     staticPublishPath: .
+    envVars:
+      - key: WEB_NAME
+        value: FFX
+      - key: WEB_PIC
+        value: https://i.ibb.co/xq6bkYkJ/1000002774.jpg
     headers:
       - path: /*
         name: Referrer-Policy
