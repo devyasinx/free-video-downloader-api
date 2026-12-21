@@ -1,0 +1,131 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Universal Free Video, Audio & Media Downloader API",
+    "version": "2.0.0",
+    "description": "Free and unlimited universal media downloader REST API supporting 1,400+ websites (YouTube, TikTok, Instagram, Facebook, X/Twitter, Threads, Reddit, Pinterest, Twitch Clips, Odysee, Podcasts, PeerTube, Mastodon, Wistia, and 12 profile picture platforms). No API key required. Unlimited for legitimate use; anti-spam protected.",
+    "contact": {
+      "name": "Dev Yasin X",
+      "url": "https://devyasin.online/"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://crrvvh33-hteeg.hf.space",
+      "description": "Public Free & Unlimited API Server"
+    }
+  ],
+  "paths": {
+    "/ffx/{url}": {
+      "get": {
+        "operationId": "extractMediaLinks",
+        "summary": "Extract direct media download links as JSON",
+        "description": "Accepts any supported URL (URL-encoded) and returns direct HD video, watermark-free links, MP3 audio, photo carousels, HD thumbnails, or social profile pictures.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "path",
+            "required": true,
+            "description": "URL-encoded target media or social profile URL (http or https).",
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https%3A%2F%2Fyoutu.be%2FdQw4w9WgXcQ"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Media extracted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "type", "links", "slides"],
+                  "properties": {
+                    "ok": { "type": "boolean", "example": true },
+                    "type": { "type": "string", "enum": ["video", "photo", "photos"] },
+                    "author": { "type": "string" },
+                    "avatar": { "type": "string" },
+                    "caption": { "type": "string" },
+                    "cover": { "type": "string" },
+                    "cover_direct": { "type": "boolean" },
+                    "best": { "type": "string" },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": { "type": "string", "example": "video_no_watermark" },
+                          "label": { "type": "string", "example": "Download Video (1080p HD)" },
+                          "url": { "type": "string", "format": "uri" },
+                          "mp3": { "type": "boolean" },
+                          "direct": { "type": "boolean" },
+                          "once": { "type": "boolean" }
+                        }
+                      }
+                    },
+                    "slides": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "img": { "type": "string", "format": "uri" },
+                          "url": { "type": "string", "format": "uri" },
+                          "video": { "type": "boolean" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or unsupported URL"
+          },
+          "429": {
+            "description": "Blocked or throttled due to abusive/spam traffic"
+          },
+          "502": {
+            "description": "Media unavailable, private, or could not be extracted"
+          }
+        }
+      }
+    },
+    "/link/{url}": {
+      "get": {
+        "operationId": "openHostedDownloadPage",
+        "summary": "Instant hosted web download page",
+        "description": "Returns a ready-to-use responsive HTML downloader page for any supported media or profile URL.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "path",
+            "required": true,
+            "description": "Target media or profile URL.",
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://youtu.be/dQw4w9WgXcQ"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hosted HTML download page",
+            "content": {
+              "text/html": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

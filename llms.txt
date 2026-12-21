@@ -1,0 +1,69 @@
+# Universal Free Video, Audio & Media Downloader API
+
+> Free and unlimited public REST API to extract and download HD videos (watermark-free), MP3 audio, photo carousels, HD thumbnails, and social profile pictures/banners from 1,400+ websites. No API key or authentication required. Anti-spam protected: legitimate use is unlimited and never blocked; automated spam/abuse is permanently blocked. Created by Dev Yasin X (https://devyasin.online/).
+
+## Base URL
+- https://crrvvh33-hteeg.hf.space
+
+## Public Endpoints
+- `GET /ffx/{ENCODED_MEDIA_URL}`: Returns structured JSON with direct media download links (`best`, `links[]`, `slides[]`), title (`caption`), `author`, `cover` thumbnail, `avatar`, and media `type` (`"video"`, `"photo"`, or `"photos"`). Send `Accept: application/json`. Recommended client timeout: `60000` ms.
+- `GET /link/{MEDIA_URL}`: Instant ready-to-use hosted HTML download page for any supported media or profile URL (no frontend code required).
+
+## Supported Platforms (1,400+ Websites)
+- Core Social & Video: YouTube (Videos, Shorts, Music), TikTok (Watermark-Free Video, Photo Carousels, MP3), Instagram (Reels, Posts, Carousels), Facebook (Reels, Watch, Videos), X / Twitter, Threads, Reddit (Muxed Video+Audio, Photos, Galleries), Likee.
+- Clips, Media & Federated Web: Pinterest, Bluesky, Telegram public posts, Twitch Clips, Odysee / LBRY, Giphy, Tenor, Imgur, Coub, Mixkit, NASA Media Library, PeerTube (1,500+ sites), Mastodon / Pixelfed / Pleroma / Akkoma (10,000+ servers), Misskey / Firefish / Sharkey (500+ sites), Lemmy (400+ sites), Wistia embeds (500,000+ sites), Invidious & Piped mirrors (50+ sites), Wikimedia Commons & Wikipedia (300+ wikis), HTML5/OpenGraph pages.
+- Audio & Podcasts: Apple Podcasts, Podcast RSS/XML feeds (100,000+ feeds), SoundCloud, Jamendo, Freesound, Audius, Hearthis.at, Vocaroo, Internet Archive.
+- Profile Pictures & Banners (12 Platforms): YouTube, TikTok, Instagram, Facebook, X/Twitter, Threads, Bluesky, Telegram, Twitch, SoundCloud, GitHub, Dailymotion.
+
+## JSON Response Schema
+```json
+{
+  "ok": true,
+  "type": "video",
+  "author": "string",
+  "avatar": "string (URL)",
+  "caption": "string",
+  "cover": "string (thumbnail URL)",
+  "best": "string (direct media URL)",
+  "links": [
+    {
+      "kind": "video_no_watermark | audio | photo",
+      "label": "string",
+      "url": "string (URL)",
+      "mp3": false,
+      "direct": false,
+      "once": false
+    }
+  ],
+  "slides": [
+    {
+      "img": "string (preview URL)",
+      "url": "string (full-resolution download URL)",
+      "video": false
+    }
+  ]
+}
+```
+On failure: `{ "ok": false, "error": "Human-readable error message" }`.
+
+## Client Integration Notes
+- URL-encode the target media URL when calling `GET /ffx/{ENCODED_MEDIA_URL}`.
+- For browser downloads without opening new tabs:
+  - When `link.mp3 === true` and `!link.direct`, request `GET {link.url}&prep=1` first; if JSON `{ "ok": true, "dl": "..." }` is returned, trigger same-tab download on `dl`.
+  - When `link.direct === true`, trigger a same-tab `<a href="..." rel="noreferrer">` download (no `target="_blank"`).
+  - Otherwise stream via `fetch(url, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" })`, build a `Blob`, and trigger `<a download>`.
+- Never spam or flood requests. Legitimate traffic is 100% free, unlimited, and never blocked; automated abuse/spam is blocked automatically.
+
+## Repository Files
+- [README.md](./README.md): Complete documentation, examples, supported platforms, and fair-use policy.
+- [index.html](./index.html): Ready-to-host standalone single-file web application (zero dependencies).
+- [openapi.json](./openapi.json): OpenAPI 3.0.3 machine-readable REST specification.
+- [preview.png](./preview.png): Visual UI screenshot of `index.html`.
+- [examples/](./examples/): Ready-to-run code examples in JavaScript, Node.js, Python, PHP, cURL, and Flutter/Dart.
+
+## Author & Community
+- Dev Yasin X — https://devyasin.online/
+- YouTube: https://youtube.com/@devyasin
+- Telegram: https://t.me/auraffxofficial
+- Discord: https://discord.com/invite/HnYMABuAPj
+- TikTok: https://www.tiktok.com/@devxyasin

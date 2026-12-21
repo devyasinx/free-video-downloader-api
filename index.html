@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#050507" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Universal Media Downloader — 1,400+ Websites (Free &amp; Unlimited)</title>
+  <style>
+    :root {
+      --bg: #050507;
+      --surface: rgba(255, 255, 255, 0.055);
+      --surface-hi: rgba(255, 255, 255, 0.095);
+      --line: rgba(255, 255, 255, 0.13);
+      --line-hi: rgba(255, 255, 255, 0.28);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --accent: #34d399;
+      --accent-glow: rgba(52, 211, 153, 0.35);
+      --danger: #fb7185;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 40px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .ambient {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+    }
+    .ambient i {
+      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.24;
+    }
+    .ambient i:nth-child(1) { width: 340px; height: 340px; left: -90px; top: -70px; background: #10b981; }
+    .ambient i:nth-child(2) { width: 320px; height: 320px; right: -100px; top: 32%; background: #38bdf8; }
+    .ambient i:nth-child(3) { width: 300px; height: 300px; left: 25%; bottom: -140px; background: #ffffff; opacity: 0.12; }
+
+    .wrap { width: 100%; max-width: 560px; }
+
+    header { text-align: center; margin-bottom: 22px; }
+    .pill-row {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px;
+    }
+    .pill {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--muted); background: var(--surface); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 10px;
+    }
+    .pill.ok { color: var(--accent); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.08); }
+    h1 {
+      margin: 0; font-size: clamp(24px, 5vw, 32px); font-weight: 800; letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 10%, #a1a1aa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      margin: 8px 0 0; font-size: 14px; color: var(--muted);
+    }
+
+    .card {
+      background: linear-gradient(165deg, rgba(255,255,255,0.08), rgba(255,255,255,0.025));
+      -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+      border: 1px solid var(--line); border-top-color: var(--line-hi);
+      border-radius: 24px; padding: 18px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      animation: fadeUp 0.35s ease both;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .input-row {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(0, 0, 0, 0.45); border: 1px solid var(--line);
+      border-radius: 16px; padding: 6px 6px 6px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-row:focus-within {
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
+    }
+    .input-row input {
+      flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+      color: #fff; font-size: 14.5px; padding: 8px 0;
+    }
+    .input-row input::placeholder { color: #71717a; }
+    .btn-ghost {
+      border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      font-size: 12.5px; font-weight: 600; padding: 8px 12px; border-radius: 11px;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+    }
+    .btn-ghost:hover { background: var(--surface-hi); border-color: var(--line-hi); }
+
+    .btn-primary {
+      width: 100%; margin-top: 12px; min-height: 50px; border: 0; border-radius: 15px;
+      background: linear-gradient(135deg, #ffffff 0%, #d4d4d8 100%);
+      color: #09090b; font-size: 15px; font-weight: 800; letter-spacing: 0.01em;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.14);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .sites {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px;
+    }
+    .sites span {
+      font-size: 11.5px; color: var(--muted); background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 3px 8px;
+    }
+
+    .status-card { margin-top: 16px; display: none; }
+    .status-card.show { display: block; }
+
+    .ld-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .ring {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; position: relative;
+      background: conic-gradient(from 0deg, rgba(255,255,255,0.08), var(--accent) 40%, rgba(255,255,255,0.12) 70%, #fff 92%, rgba(255,255,255,0.08));
+      animation: spin 1s linear infinite;
+    }
+    .ring::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #101014; }
+    .ld-top b { display: block; font-size: 14.5px; }
+    .ld-top small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .sk {
+      background: linear-gradient(110deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.05) 75%);
+      background-size: 200% 100%; animation: shimmer 1.3s ease-in-out infinite;
+    }
+    .sk-media { width: 100%; aspect-ratio: 16/9; border-radius: 16px; margin-bottom: 12px; }
+    .sk-btn { width: 100%; height: 48px; border-radius: 14px; margin-top: 10px; }
+
+    .err-box {
+      margin-top: 16px; display: none; padding: 14px 16px; border-radius: 16px;
+      background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fda4af; font-size: 13.5px; font-weight: 600; text-align: center;
+    }
+    .err-box.show { display: block; }
+
+    .result { margin-top: 16px; display: none; }
+    .result.show { display: block; }
+
+    .who { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .who img {
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      border: 1px solid var(--line); background: #18181b; flex-shrink: 0;
+    }
+    .who div { min-width: 0; }
+    .who b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+    .who small {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      color: var(--muted); font-size: 13px; margin-top: 2px;
+    }
+
+    .cover-wrap { position: relative; border-radius: 16px; overflow: hidden; margin-bottom: 12px; border: 1px solid var(--line); background: #000; }
+    .cover-wrap img { width: 100%; max-height: 360px; object-fit: contain; display: block; }
+    .thumb-dl {
+      position: absolute; top: 10px; right: 10px;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(5,5,7,0.72);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      color: #fff; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 999px;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .thumb-dl:hover { background: rgba(255,255,255,0.18); }
+    .thumb-dl.busy { pointer-events: none; opacity: 0.7; }
+
+    .dl-btn {
+      position: relative; isolation: isolate; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-height: 50px; margin-top: 10px; padding: 12px 16px;
+      border-radius: 14px; border: 1px solid var(--line-hi);
+      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+      color: #fff; text-decoration: none; font-size: 14.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+    .dl-btn.primary {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.12));
+      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.18);
+    }
+    .dl-btn:hover { transform: translateY(-1px); border-color: #fff; }
+    .dl-btn:active { transform: scale(0.985); }
+    .dl-btn.busy { pointer-events: none; }
+    .dl-btn .bar {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0; z-index: -1;
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.25), rgba(52, 211, 153, 0.55));
+      transition: width 0.2s ease-out;
+    }
+    .dl-btn.done .bar { background: linear-gradient(90deg, rgba(52, 211, 153, 0.45), rgba(16, 185, 129, 0.72)); }
+    .dl-btn span { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+    .dl-btn.busy span::before {
+      content: ""; width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      animation: spin 0.7s linear infinite; flex-shrink: 0;
+    }
+    .dl-btn.done span::before { display: none; }
+
+    .grid-head {
+      display: flex; align-items: center; justify-content: space-between; margin: 10px 0 8px;
+      font-size: 13px; color: var(--muted);
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .slide-card img {
+      width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px;
+      display: block; background: #000; border: 1px solid var(--line);
+    }
+    .slide-card .dl-btn { min-height: 40px; padding: 8px 10px; font-size: 13px; margin-top: 6px; }
+
+    footer {
+      margin-top: 26px; text-align: center; font-size: 12.5px; color: var(--muted); max-width: 560px;
+    }
+    footer .policy {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 14px; margin-bottom: 14px; font-size: 12px; color: #d4d4d8;
+    }
+    footer .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; margin-top: 8px; }
+    footer a { color: #e4e4e7; text-decoration: none; font-weight: 600; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main class="wrap">
+    <header>
+      <div class="pill-row">
+        <span class="pill ok">Free &amp; Unlimited</span>
+        <span class="pill">1,400+ Websites</span>
+        <span class="pill">No API Key</span>
+      </div>
+      <h1>Universal Media Downloader</h1>
+      <p class="sub">Download HD videos, watermark-free clips, MP3 audio, photo carousels &amp; profile pictures directly in your browser.</p>
+    </header>
+
+    <section class="card">
+      <div class="input-row">
+        <input id="urlInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="Paste any YouTube, TikTok, Instagram, FB, X, Reddit or media URL..." />
+        <button id="pasteBtn" class="btn-ghost" type="button">Paste</button>
+      </div>
+      <button id="fetchBtn" class="btn-primary" type="button">Extract Download Links</button>
+      <div class="sites" aria-label="Popular supported sites">
+        <span>YouTube</span><span>TikTok</span><span>Instagram</span><span>Facebook</span>
+        <span>X / Twitter</span><span>Reddit</span><span>Pinterest</span><span>Twitch</span>
+        <span>Podcasts</span><span>Profile Pics</span><span>+1,400 Sites</span>
+      </div>
+    </section>
+
+    <section id="loaderCard" class="card status-card" aria-live="polite">
+      <div class="ld-top">
+        <div class="ring" aria-hidden="true"></div>
+        <div>
+          <b id="ldTitle">Extracting media...</b>
+          <small id="ldSub">Fetching highest quality direct links</small>
+        </div>
+      </div>
+      <div class="sk sk-media"></div>
+      <div class="sk sk-btn"></div>
+      <div class="sk sk-btn"></div>
+    </section>
+
+    <div id="errorBox" class="err-box" role="alert"></div>
+
+    <section id="resultCard" class="card result" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <div class="policy">
+      <strong>100% Free &amp; Unlimited Access:</strong> Never blocked for normal use. Automated spam or abuse traffic is blocked automatically.
+    </div>
+    <div>Built with Universal Media Downloader API by <strong>Dev Yasin X</strong></div>
+    <div class="links">
+      <a href="https://devyasin.online/" target="_blank" rel="noopener">Website</a>
+      <a href="https://youtube.com/@devyasin" target="_blank" rel="noopener">YouTube</a>
+      <a href="https://t.me/auraffxofficial" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://discord.com/invite/HnYMABuAPj" target="_blank" rel="noopener">Discord</a>
+      <a href="https://www.tiktok.com/@devxyasin" target="_blank" rel="noopener">TikTok</a>
+    </div>
+  </footer>
+
+  <script>
+    const API_ORIGIN = "https://crrvvh33-hteeg.hf.space";
+    const urlInput = document.getElementById("urlInput");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const loaderCard = document.getElementById("loaderCard");
+    const ldTitle = document.getElementById("ldTitle");
+    const ldSub = document.getElementById("ldSub");
+    const errorBox = document.getElementById("errorBox");
+    const resultCard = document.getElementById("resultCard");
+
+    let loaderTimer = null;
+
+    function extractUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const full = s.match(/https?:\/\/[^\s<>"]+/i)?.[0]?.replace(/[)\]}>.,;'"]+$/, "");
+      if (full) return full;
+      const bare = s.match(/\b(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|tv|me|be|gg|co|app|watch|video|it|ph|social|world|space|live|xyz|cc|to|uk|de|fr|jp|in|bd|at|audio|ro)\/[^\s<>"]+/i)?.[0]?.replace(/[)\]}>.,;'"]+$/, "");
+      return bare ? "https://" + bare : "";
+    }
+
+    function updatePasteLabel() {
+      pasteBtn.textContent = urlInput.value.trim() ? "Clear" : "Paste";
+    }
+
+    urlInput.addEventListener("input", updatePasteLabel);
+    urlInput.addEventListener("keydown", (e) => { if (e.key === "Enter") fetchMedia(); });
+
+    pasteBtn.addEventListener("click", async () => {
+      if (urlInput.value.trim()) {
+        urlInput.value = "";
+        updatePasteLabel();
+        urlInput.focus();
+        return;
+      }
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          urlInput.value = text.trim();
+          updatePasteLabel();
+        }
+      } catch (_) {
+        urlInput.focus();
+      }
+    });
+
+    fetchBtn.addEventListener("click", () => fetchMedia());
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add("show");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.remove("show");
+    }
+
+    function setLoading(on) {
+      clearInterval(loaderTimer);
+      fetchBtn.disabled = on;
+      loaderCard.classList.toggle("show", on);
+      if (on) {
+        const steps = [
+          ["Extracting media...", "Fetching highest quality direct links"],
+          ["Preparing formats...", "Checking HD video, audio & thumbnails"],
+          ["Almost ready...", "Verifying downloadable streams"]
+        ];
+        let idx = 0;
+        ldTitle.textContent = steps[0][0];
+        ldSub.textContent = steps[0][1];
+        loaderTimer = setInterval(() => {
+          idx = (idx + 1) % steps.length;
+          ldTitle.textContent = steps[idx][0];
+          ldSub.textContent = steps[idx][1];
+        }, 1800);
+      }
+    }
+
+    function cleanName(s) {
+      return String(s || "")
+        .replace(/https?:\/\/\S+/gi, "")
+        .replace(/[\\/:*?"<>|#\x00-\x1f\x7f-\x9f]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 56)
+        .replace(/[. ]+$/, "");
+    }
+
+    function guessExt(link) {
+      const t = `${link.label || ""} ${link.kind || ""} ${link.url || ""}`.toLowerCase();
+      if (/\bm4a\b|\.m4a(?:\?|$)/.test(t) && !/\bmp3\b/.test(t)) return "m4a";
+      if (/\.webm(?:\?|$)/.test(t)) return "webm";
+      if (/\.ogv(?:\?|$)/.test(t)) return "ogv";
+      if (/\.ogg(?:\?|$)/.test(t)) return "ogg";
+      if (link.mp3 || /mp3|audio|music/.test(t)) return "mp3";
+      if (/zip/.test(t)) return "zip";
+      if (/slide|photo|profile|avatar|banner|picture|thumb|\bdp\b|image|\.jpe?g|\.webp|\.png/.test(t)) return "jpg";
+      return "mp4";
+    }
+
+    function makeFilename(data, link) {
+      const ext = guessExt(link);
+      const lbl = (link.label || "").toLowerCase();
+      const isProfile = /profile|banner|avatar/.test(lbl);
+      const base = cleanName(isProfile ? (data.author || data.caption) : (data.caption || data.author));
+      const suffix = /banner/i.test(lbl) ? "_banner" : /profile/i.test(lbl) ? "_profile" : /thumb/i.test(lbl) ? "_thumbnail" : "";
+      return `${base || (ext === "mp3" ? "audio" : ext === "jpg" ? "photo" : "video")}_${Date.now() % 1000000}${suffix}.${ext}`;
+    }
+
+    function triggerSameTabDownload(href, downloadName) {
+      const a = document.createElement("a");
+      a.href = href;
+      if (downloadName) a.download = downloadName;
+      a.rel = "noreferrer";
+      a.referrerPolicy = "no-referrer";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function startCrawl(sp, bar, isMp3, maxPct, tauMs, initPct) {
+      let alive = true;
+      const lo = Math.max(2, initPct || 2);
+      const t0 = performance.now();
+      let pct = lo;
+      bar.style.width = pct + "%";
+      function tick(now) {
+        if (!alive) return;
+        pct = Math.min(maxPct, Math.max(lo, Math.round(lo + (maxPct - lo) * (1 - Math.exp(-(now - t0) / tauMs)))));
+        bar.style.width = pct + "%";
+        const label = pct < 18 ? "Connecting" : (isMp3 ? (pct < 50 ? "Converting MP3" : "Preparing MP3") : "Preparing File");
+        sp.textContent = `${label} ${pct}%`;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      return { stop() { alive = false; return pct; } };
+    }
+
+    function finishBtn(btn, sp, bar, oldLabel, msg) {
+      bar.style.width = "100%";
+      btn.classList.add("done");
+      sp.textContent = `${msg || "Saved 100%"} ✓`;
+      setTimeout(() => {
+        btn.classList.remove("busy", "done");
+        bar.style.width = "0";
+        sp.textContent = oldLabel;
+      }, 2400);
+    }
+
+    function runDirect(btn, sp, bar, oldLabel, dlUrl, isMp3, isOnce, initPct) {
+      triggerSameTabDownload(dlUrl);
+      const crawl = startCrawl(sp, bar, isMp3, 86, 5000, initPct || 2);
+      let completed = false;
+      const ac = (!isOnce && typeof AbortController !== "undefined") ? new AbortController() : null;
+      const done = (msg) => {
+        if (completed) return;
+        completed = true;
+        crawl.stop();
+        window.removeEventListener("blur", onBlur);
+        document.removeEventListener("visibilitychange", onVis);
+        if (ac) try { ac.abort(); } catch (_) {}
+        finishBtn(btn, sp, bar, oldLabel, msg || "Download Started 100%");
+      };
+      const onBlur = () => done("Download Started 100%");
+      const onVis = () => { if (document.hidden) done("Download Started 100%"); };
+      window.addEventListener("blur", onBlur);
+      document.addEventListener("visibilitychange", onVis);
+      if (!isOnce) {
+        const pt = ac ? setTimeout(() => ac.abort(), 30000) : null;
+        fetch(dlUrl, { method: "HEAD", mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer", signal: ac?.signal })
+          .then(() => { if (pt) clearTimeout(pt); if (!completed) { crawl.stop(); bar.style.width = "92%"; sp.textContent = "Starting Download 92%"; setTimeout(() => done("Download Started 100%"), 500); } })
+          .catch(() => { if (pt) clearTimeout(pt); setTimeout(() => done("Download Started 100%"), 2000); });
+      } else {
+        setTimeout(() => done("Download Started 100%"), 5000);
+      }
+    }
+
+    async function downloadLink(btn, link, filename) {
+      if (btn.classList.contains("busy")) return;
+      const sp = btn.querySelector("span");
+      const bar = btn.querySelector(".bar");
+      const oldLabel = sp.textContent;
+      btn.classList.add("busy");
+      btn.classList.remove("done");
+
+      let dlUrl = link.url;
+      const isMp3 = !!link.mp3;
+      const isFbVid = /fbcdn\.net\//i.test(dlUrl) && !/\.(?:jpe?g|png|webp)(?:\?|$)/i.test(dlUrl);
+      if (isFbVid && !/[?&]dl=1(?:&|$)/i.test(dlUrl)) {
+        dlUrl += (dlUrl.includes("?") ? "&" : "?") + "dl=1";
+      }
+
+      if (link.direct || isFbVid) {
+        runDirect(btn, sp, bar, oldLabel, dlUrl, isMp3, !!link.once, 2);
+        return;
+      }
+
+      if (isMp3) {
+        const crawl = startCrawl(sp, bar, true, 88, 9000, 2);
+        const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const t = ac ? setTimeout(() => ac.abort(), 95000) : null;
+        const prepUrl = dlUrl + (dlUrl.includes("?") ? "&" : "?") + "prep=1";
+        try {
+          const r = await fetch(prepUrl, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", signal: ac?.signal });
+          if (t) clearTimeout(t);
+          crawl.stop();
+          const ct = (r.headers.get("content-type") || "").toLowerCase();
+          if (!r.ok) throw new Error("prep_fail");
+          if (ct.includes("application/json")) {
+            const j = await r.json();
+            if (!j || !j.ok || !j.dl) throw new Error("prep_json");
+            bar.style.width = "94%";
+            sp.textContent = "Starting Download 94%";
+            triggerSameTabDownload(j.dl);
+            setTimeout(() => finishBtn(btn, sp, bar, oldLabel, "Download Started 100%"), 700);
+            return;
+          }
+          const blob = await r.blob();
+          const obj = URL.createObjectURL(blob);
+          triggerSameTabDownload(obj, filename);
+          setTimeout(() => URL.revokeObjectURL(obj), 60000);
+          finishBtn(btn, sp, bar, oldLabel, "Saved 100%");
+          return;
+        } catch (_) {
+          if (t) clearTimeout(t);
+          const curPct = crawl.stop();
+          runDirect(btn, sp, bar, oldLabel, dlUrl, true, false, curPct);
+          return;
+        }
+      }
+
+      const t0 = performance.now();
+      const crawl = startCrawl(sp, bar, false, 62, 12000, 2);
+      const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const t = ac ? setTimeout(() => ac.abort(), 65000) : null;
+      try {
+        const r = await fetch(dlUrl, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", signal: ac?.signal });
+        if (t) clearTimeout(t);
+        const ttfb = performance.now() - t0;
+        const basePct = crawl.stop();
+        const ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (!r.ok || ct.includes("text/html") || ct.includes("application/json")) {
+          bar.style.width = "0";
+          sp.textContent = "Download Failed — Retry";
+          setTimeout(() => { btn.classList.remove("busy", "done"); sp.textContent = oldLabel; }, 2500);
+          return;
+        }
+        const total = Number(r.headers.get("content-length")) || 0;
+        const isAtt = (r.headers.get("content-disposition") || "").toLowerCase().includes("attachment");
+        if (isAtt && ((total > 20971520 && ttfb < 9000) || total > 47185920)) {
+          if (ac) try { ac.abort(); } catch (_) {}
+          bar.style.width = "92%";
+          sp.textContent = "Starting Download 92%";
+          triggerSameTabDownload(dlUrl);
+          setTimeout(() => finishBtn(btn, sp, bar, oldLabel, "Download Started 100%"), 450);
+          return;
+        }
+        const reader = r.body?.getReader();
+        const parts = [];
+        let got = 0;
+        if (reader) {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            parts.push(value);
+            got += value.length;
+            if (got > 125829120) { if (ac) ac.abort(); throw new Error("large"); }
+            if (total) {
+              const p = Math.min(99, Math.max(basePct, Math.round(basePct + (99 - basePct) * (got / total))));
+              bar.style.width = p + "%";
+              sp.textContent = `Downloading ${p}%`;
+            } else {
+              const p = Math.min(95, Math.max(basePct, basePct + Math.round((95 - basePct) * (1 - Math.exp(-got / 4194304)))));
+              bar.style.width = p + "%";
+              sp.textContent = `Downloading ${(got / 1048576).toFixed(1)} MB`;
+            }
+          }
+        }
+        const blob = reader ? new Blob(parts, { type: ct || "application/octet-stream" }) : await r.blob();
+        const obj = URL.createObjectURL(blob);
+        triggerSameTabDownload(obj, filename);
+        setTimeout(() => URL.revokeObjectURL(obj), 60000);
+        finishBtn(btn, sp, bar, oldLabel, "Saved 100%");
+      } catch (_) {
+        if (t) clearTimeout(t);
+        const curPct = crawl.stop();
+        runDirect(btn, sp, bar, oldLabel, dlUrl, false, !!link.once, curPct);
+      }
+    }
+
+    async function downloadThumbnail(btn, data) {
+      if (btn.classList.contains("busy")) return;
+      const old = btn.textContent;
+      const cur = data.cover;
+      if (!cur) return;
+      btn.classList.add("busy");
+      btn.textContent = "Saving...";
+      const filename = makeFilename(data, { label: "Download Thumbnail", kind: "photo", url: cur });
+      const candidates = [];
+      const yt = cur.match(/^(https?:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/)[^/?#]+\.jpg/i);
+      if (yt) candidates.push(yt[1] + "maxresdefault.jpg", yt[1] + "sddefault.jpg", yt[1] + "hqdefault.jpg");
+      if (!candidates.includes(cur)) candidates.push(cur);
+
+      let saved = false;
+      for (const cu of candidates) {
+        try {
+          const r = await fetch(cu, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" });
+          if (!r.ok) continue;
+          const blob = await r.blob();
+          if (blob.size < 2000 && candidates.length > 1 && cu !== candidates[candidates.length - 1]) continue;
+          const obj = URL.createObjectURL(blob);
+          triggerSameTabDownload(obj, filename);
+          setTimeout(() => URL.revokeObjectURL(obj), 60000);
+          saved = true;
+          break;
+        } catch (_) {}
+      }
+      if (!saved) triggerSameTabDownload(cur);
+      btn.textContent = "Saved ✓";
+      setTimeout(() => { btn.classList.remove("busy"); btn.textContent = old; }, 1800);
+    }
+
+    function createDownloadButton(data, link, isPrimary) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dl-btn" + (isPrimary ? " primary" : "");
+      const bar = document.createElement("i");
+      bar.className = "bar";
+      const sp = document.createElement("span");
+      sp.textContent = link.label || (link.kind === "audio" ? "Download Audio (MP3)" : "Download Media");
+      btn.append(bar, sp);
+      btn.addEventListener("click", () => downloadLink(btn, link, makeFilename(data, link)));
+      return btn;
+    }
+
+    function renderResult(data) {
+      resultCard.replaceChildren();
+
+      if (data.author || data.caption || data.avatar) {
+        const who = document.createElement("div");
+        who.className = "who";
+        if (data.avatar) {
+          const av = document.createElement("img");
+          av.src = data.avatar;
+          av.alt = "";
+          av.referrerPolicy = "no-referrer";
+          av.onerror = () => av.remove();
+          who.appendChild(av);
+        }
+        const meta = document.createElement("div");
+        const title = document.createElement("b");
+        title.textContent = data.caption || data.author || "Media Ready";
+        meta.appendChild(title);
+        if (data.author && data.caption) {
+          const sub = document.createElement("small");
+          sub.textContent = data.author;
+          meta.appendChild(sub);
+        }
+        who.appendChild(meta);
+        resultCard.appendChild(who);
+      }
+
+      const slides = Array.isArray(data.slides) ? data.slides : [];
+      const links = Array.isArray(data.links) ? data.links : [];
+
+      if (data.cover && !slides.length) {
+        const cw = document.createElement("div");
+        cw.className = "cover-wrap";
+        const img = document.createElement("img");
+        img.src = data.cover;
+        img.alt = data.caption || "Media Thumbnail";
+        img.referrerPolicy = "no-referrer";
+        img.onerror = () => cw.remove();
+        cw.appendChild(img);
+
+        const tBtn = document.createElement("button");
+        tBtn.type = "button";
+        tBtn.className = "thumb-dl";
+        tBtn.textContent = "↓ HD Thumbnail";
+        tBtn.addEventListener("click", () => downloadThumbnail(tBtn, data));
+        cw.appendChild(tBtn);
+        resultCard.appendChild(cw);
+      }
+
+      if (slides.length) {
+        const head = document.createElement("div");
+        head.className = "grid-head";
+        const count = document.createElement("span");
+        count.textContent = `${slides.length} ${slides.length === 1 ? "Item" : "Items"} Ready`;
+        head.appendChild(count);
+        if (slides.length > 1) {
+          const saveAll = document.createElement("button");
+          saveAll.type = "button";
+          saveAll.className = "btn-ghost";
+          saveAll.textContent = "Download All";
+          saveAll.addEventListener("click", () => {
+            resultCard.querySelectorAll(".slide-card .dl-btn").forEach((b, i) => setTimeout(() => b.click(), i * 350));
+          });
+          head.appendChild(saveAll);
+        }
+        resultCard.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        slides.forEach((sl, idx) => {
+          const item = document.createElement("div");
+          item.className = "slide-card";
+          const img = document.createElement("img");
+          img.src = sl.img || sl.url;
+          img.alt = `Item ${idx + 1}`;
+          img.referrerPolicy = "no-referrer";
+          item.appendChild(img);
+          const linkObj = { url: sl.url, label: sl.video ? `Video #${idx + 1}` : `Photo #${idx + 1}`, kind: sl.video ? "video" : "photo", direct: !!sl.direct, once: !!sl.once };
+          item.appendChild(createDownloadButton(data, linkObj, idx === 0));
+          grid.appendChild(item);
+        });
+        resultCard.appendChild(grid);
+      }
+
+      links.forEach((link, idx) => {
+        resultCard.appendChild(createDownloadButton(data, link, idx === 0 && !slides.length));
+      });
+
+      resultCard.classList.add("show");
+    }
+
+    async function fetchMedia(prefillUrl) {
+      const target = extractUrl(prefillUrl || urlInput.value);
+      clearError();
+      resultCard.classList.remove("show");
+      if (!target) {
+        showError("Please paste a valid media or profile URL.");
+        urlInput.focus();
+        return;
+      }
+      urlInput.value = target;
+      updatePasteLabel();
+      setLoading(true);
+      const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ac ? setTimeout(() => ac.abort(), 60000) : null;
+      try {
+        const res = await fetch(`${API_ORIGIN}/ffx/${encodeURIComponent(target)}`, {
+          headers: { Accept: "application/json" },
+          referrerPolicy: "no-referrer",
+          signal: ac?.signal
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) {
+          throw new Error((data && data.error) || `Could not fetch media (HTTP ${res.status}).`);
+        }
+        renderResult(data);
+      } catch (err) {
+        showError(err.name === "AbortError" ? "Request timed out. Please try again." : (err.message || "Could not connect to the API."));
+      } finally {
+        if (timer) clearTimeout(timer);
+        setLoading(false);
+      }
+    }
+
+    // Auto-load if opened with ?url=<media_link>
+    const qUrl = new URLSearchParams(location.search).get("url");
+    if (qUrl) {
+      urlInput.value = qUrl;
+      updatePasteLabel();
+      fetchMedia(qUrl);
+    }
+  </script>
+</body>
+</html>
