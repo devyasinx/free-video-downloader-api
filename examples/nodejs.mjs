@@ -1,17 +1,22 @@
 /**
  * Universal Free Video & Audio Downloader API — Node.js 18+ CLI Example (Zero Dependencies)
+ * Dynamically resolves live API origin from api.txt!
  * Run: node examples/nodejs.mjs "https://youtu.be/dQw4w9WgXcQ"
  */
 
 import fs from "node:fs";
 import path from "node:path";
 
-const API_ORIGIN = "https://crrvvh33-hteeg.hf.space";
+const API_CONFIG_URL = "https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt";
 const targetUrl = process.argv[2] || "https://youtu.be/dQw4w9WgXcQ";
 
 async function main() {
+  const cfgRes = await fetch(API_CONFIG_URL);
+  if (!cfgRes.ok) throw new Error("Failed to read api.txt (repository may be private or offline).");
+  const apiOrigin = (await cfgRes.text()).trim().replace(/\/+$/, "");
+
   console.log(`Fetching media info for: ${targetUrl}`);
-  const res = await fetch(`${API_ORIGIN}/ffx/${encodeURIComponent(targetUrl)}`, {
+  const res = await fetch(`${apiOrigin}/ffx/${encodeURIComponent(targetUrl)}`, {
     headers: { Accept: "application/json" },
   });
   const data = await res.json();
@@ -22,18 +27,12 @@ async function main() {
 
   console.log("Title :", data.caption || data.author || "Untitled");
   console.log("Type  :", data.type);
-  console.log("Links :", (data.links || []).length, "| Slides:", (data.slides || []).length);
 
   const downloadUrl = data.best || data.links?.[0]?.url || data.slides?.[0]?.url;
-  if (!downloadUrl) {
-    throw new Error("No downloadable media URL found.");
-  }
+  if (!downloadUrl) throw new Error("No downloadable media URL found.");
 
-  const ext = data.type === "photos" ? "jpg" : "mp4";
-  const safeName = (data.caption || "media")
-    .replace(/[\\/:*?"<>|\r\n]+/g, " ")
-    .trim()
-    .slice(0, 60) || "media";
+  const ext = data.type === "photos" || data.type === "photo" ? "jpg" : "mp4";
+  const safeName = (data.caption || "media").replace(/[\\/:*?"<>|\r\n]+/g, " ").trim().slice(0, 60) || "media";
   const outFile = path.resolve(`${safeName}.${ext}`);
 
   console.log(`Downloading -> ${outFile}`);

@@ -1,5 +1,6 @@
 """
 Universal Free Video & Audio Downloader API — Python CLI Example
+Dynamically loads the live API origin from api.txt (auto-updates if host changes!)
 Install: pip install requests
 Run:     python examples/python.py "https://youtu.be/dQw4w9WgXcQ"
 """
@@ -9,7 +10,16 @@ import sys
 from urllib.parse import quote
 import requests
 
-API_BASE = "https://crrvvh33-hteeg.hf.space/ffx/"
+API_CONFIG_URL = "https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt"
+
+
+def get_api_origin() -> str:
+    r = requests.get(API_CONFIG_URL, timeout=12)
+    r.raise_for_status()
+    origin = r.text.strip().splitlines()[0].strip().rstrip("/")
+    if not origin.startswith("https://"):
+        raise RuntimeError("Invalid API origin in api.txt")
+    return origin
 
 
 def sanitize_filename(name: str, fallback: str = "media") -> str:
@@ -19,9 +29,10 @@ def sanitize_filename(name: str, fallback: str = "media") -> str:
 
 
 def fetch_and_download(target_url: str) -> None:
+    api_origin = get_api_origin()
     print(f"Fetching: {target_url}")
     res = requests.get(
-        API_BASE + quote(target_url.strip(), safe=""),
+        f"{api_origin}/ffx/{quote(target_url.strip(), safe='')}",
         headers={"Accept": "application/json"},
         timeout=60,
     )
@@ -40,7 +51,7 @@ def fetch_and_download(target_url: str) -> None:
     if not dl_url:
         raise RuntimeError("No downloadable URL returned.")
 
-    ext = "jpg" if data.get("type") == "photos" else "mp4"
+    ext = "jpg" if data.get("type") in ("photos", "photo") else "mp4"
     filename = f"{sanitize_filename(title)}.{ext}"
     print(f"Saving -> {filename}")
 

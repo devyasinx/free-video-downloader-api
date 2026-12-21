@@ -1,17 +1,24 @@
 /**
  * Universal Free Video & Audio Downloader API — Browser JavaScript Example
- * Free & Unlimited (No API Key Required) — https://devyasin.online/
+ * Automatically resolves live API origin from GitHub api.txt (Zero hardcoding!)
  */
 
-const API_ORIGIN = "https://crrvvh33-hteeg.hf.space";
+const API_CONFIG_URL = "https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt";
+let cachedOrigin = "";
 
-/**
- * Fetch media metadata & direct download links for 1,400+ websites.
- * @param {string} targetUrl - Video, audio, photo, or social profile URL
- * @returns {Promise<object>}
- */
+export async function getApiOrigin() {
+  if (cachedOrigin) return cachedOrigin;
+  const res = await fetch(API_CONFIG_URL, { cache: "no-store", referrerPolicy: "no-referrer" });
+  if (!res.ok) throw new Error("API config unavailable (repository may be private or offline).");
+  const origin = (await res.text()).split(/\r?\n/).map((s) => s.trim()).find((s) => /^https:\/\/[^\s]+/i.test(s));
+  if (!origin) throw new Error("No valid API URL found in api.txt");
+  cachedOrigin = origin.replace(/\/+$/, "");
+  return cachedOrigin;
+}
+
 export async function fetchMedia(targetUrl) {
-  const url = `${API_ORIGIN}/ffx/${encodeURIComponent(String(targetUrl).trim())}`;
+  const origin = await getApiOrigin();
+  const url = `${origin}/ffx/${encodeURIComponent(String(targetUrl).trim())}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 60000);
 
@@ -31,12 +38,8 @@ export async function fetchMedia(targetUrl) {
   }
 }
 
-/**
- * Trigger an in-page file download without opening external tabs or popups.
- * Automatically handles standard CORS streams, 2-stage MP3 prep, and direct attachment links.
- */
 export async function downloadInPage(link, filename = "media.mp4", onProgress = () => {}) {
-  let dlUrl = link.url;
+  const dlUrl = link.url;
   const triggerSameTab = (href, downloadName) => {
     const a = document.createElement("a");
     a.href = href;
@@ -54,7 +57,6 @@ export async function downloadInPage(link, filename = "media.mp4", onProgress = 
     return;
   }
 
-  // 2-stage MP3 preparation when link.mp3 === true
   if (link.mp3) {
     const prepUrl = dlUrl + (dlUrl.includes("?") ? "&" : "?") + "prep=1";
     const prepRes = await fetch(prepUrl, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" });
@@ -68,7 +70,6 @@ export async function downloadInPage(link, filename = "media.mp4", onProgress = 
     }
   }
 
-  // Stream CORS media directly into a Blob with real percentage progress
   const res = await fetch(dlUrl, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" });
   if (!res.ok) throw new Error(`Download failed (HTTP ${res.status})`);
   const total = Number(res.headers.get("content-length")) || 0;
