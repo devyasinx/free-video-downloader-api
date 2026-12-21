@@ -2,12 +2,19 @@
 
 > Free and unlimited public REST API to extract and download HD videos (watermark-free), MP3 audio, photo carousels, HD thumbnails, and social profile pictures/banners from 1,400+ websites. No API key or authentication required. Anti-spam protected: legitimate use is unlimited and never blocked; automated spam/abuse is permanently blocked. Created by Dev Yasin X (https://devyasin.online/).
 
-## Base URL
-- https://crrvvh33-hteeg.hf.space
+## Dynamic API Base URL Config (Always Up-to-Date)
+- Fetch active API origin dynamically from: `https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt`
+- Clients should read `api.txt` instead of hardcoding the API host so apps stay online automatically if the host changes.
 
 ## Public Endpoints
-- `GET /ffx/{ENCODED_MEDIA_URL}`: Returns structured JSON with direct media download links (`best`, `links[]`, `slides[]`), title (`caption`), `author`, `cover` thumbnail, `avatar`, and media `type` (`"video"`, `"photo"`, or `"photos"`). Send `Accept: application/json`. Recommended client timeout: `60000` ms.
-- `GET /link/{MEDIA_URL}`: Instant ready-to-use hosted HTML download page for any supported media or profile URL (no frontend code required).
+- `GET {API_ORIGIN}/ffx/{ENCODED_MEDIA_URL}`: Returns structured JSON with direct media download links (`best`, `links[]`, `slides[]`), title (`caption`), `author`, `cover` thumbnail, `avatar`, and media `type` (`"video"`, `"photo"`, or `"photos"`). Send `Accept: application/json`. Recommended client timeout: `60000` ms.
+- `GET {API_ORIGIN}/link/{MEDIA_URL}`: Instant ready-to-use hosted HTML download page for any supported media or profile URL (no frontend code required).
+
+## One-Click Deployment Configs Included
+- `render.yaml`: Auto-configures Render Free Static Site (`buildCommand: ""`, `staticPublishPath: "."`).
+- `package.json` + `server.js`: Zero-dependency Node.js server (`npm start` -> `node server.js`) for Render Web Services, Railway, Koyeb, or VPS hosts.
+- `vercel.json`: Auto-configures Vercel static hosting.
+- `netlify.toml`: Auto-configures Netlify (`publish = "."`).
 
 ## Supported Platforms (1,400+ Websites)
 - Core Social & Video: YouTube (Videos, Shorts, Music), TikTok (Watermark-Free Video, Photo Carousels, MP3), Instagram (Reels, Posts, Carousels), Facebook (Reels, Watch, Videos), X / Twitter, Threads, Reddit (Muxed Video+Audio, Photos, Galleries), Likee.
@@ -15,48 +22,20 @@
 - Audio & Podcasts: Apple Podcasts, Podcast RSS/XML feeds (100,000+ feeds), SoundCloud, Jamendo, Freesound, Audius, Hearthis.at, Vocaroo, Internet Archive.
 - Profile Pictures & Banners (12 Platforms): YouTube, TikTok, Instagram, Facebook, X/Twitter, Threads, Bluesky, Telegram, Twitch, SoundCloud, GitHub, Dailymotion.
 
-## JSON Response Schema
-```json
-{
-  "ok": true,
-  "type": "video",
-  "author": "string",
-  "avatar": "string (URL)",
-  "caption": "string",
-  "cover": "string (thumbnail URL)",
-  "best": "string (direct media URL)",
-  "links": [
-    {
-      "kind": "video_no_watermark | audio | photo",
-      "label": "string",
-      "url": "string (URL)",
-      "mp3": false,
-      "direct": false,
-      "once": false
-    }
-  ],
-  "slides": [
-    {
-      "img": "string (preview URL)",
-      "url": "string (full-resolution download URL)",
-      "video": false
-    }
-  ]
-}
-```
-On failure: `{ "ok": false, "error": "Human-readable error message" }`.
-
 ## Client Integration Notes
-- URL-encode the target media URL when calling `GET /ffx/{ENCODED_MEDIA_URL}`.
+- Resolve `{API_ORIGIN}` from `https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt`.
+- URL-encode the target media URL when calling `GET {API_ORIGIN}/ffx/{ENCODED_MEDIA_URL}`.
 - For browser downloads without opening new tabs:
   - When `link.mp3 === true` and `!link.direct`, request `GET {link.url}&prep=1` first; if JSON `{ "ok": true, "dl": "..." }` is returned, trigger same-tab download on `dl`.
   - When `link.direct === true`, trigger a same-tab `<a href="..." rel="noreferrer">` download (no `target="_blank"`).
   - Otherwise stream via `fetch(url, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" })`, build a `Blob`, and trigger `<a download>`.
-- Never spam or flood requests. Legitimate traffic is 100% free, unlimited, and never blocked; automated abuse/spam is blocked automatically.
+- Fair-use policy: 100% free and unlimited; never blocked unless spamming/abusing.
 
 ## Repository Files
-- [README.md](./README.md): Complete documentation, examples, supported platforms, and fair-use policy.
-- [index.html](./index.html): Ready-to-host standalone single-file web application (zero dependencies).
+- [README.md](./README.md): Complete documentation, 1-click deploy buttons, examples, supported platforms, and fair-use policy.
+- [index.html](./index.html): Main crimson-neon standalone web application (auto-syncs API origin from `api.txt`).
+- [api.txt](./api.txt): Live API Base URL configuration file.
+- [render.yaml](./render.yaml), [package.json](./package.json), [server.js](./server.js), [vercel.json](./vercel.json), [netlify.toml](./netlify.toml): Auto-deploy configs.
 - [openapi.json](./openapi.json): OpenAPI 3.0.3 machine-readable REST specification.
 - [preview.png](./preview.png): Visual UI screenshot of `index.html`.
 - [examples/](./examples/): Ready-to-run code examples in JavaScript, Node.js, Python, PHP, cURL, and Flutter/Dart.
