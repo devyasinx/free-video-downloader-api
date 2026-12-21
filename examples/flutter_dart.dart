@@ -1,6 +1,3 @@
-/// Universal Free Video & Audio Downloader API — Flutter / Dart Example
-/// Dynamically reads live API origin from api.txt — zero hardcoded host!
-
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 

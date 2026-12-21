@@ -1,9 +1,3 @@
-/**
- * Universal Free Video & Audio Downloader API — Node.js 18+ CLI Example (Zero Dependencies)
- * Dynamically resolves live API origin from api.txt!
- * Run: node examples/nodejs.mjs "https://youtu.be/dQw4w9WgXcQ"
- */
-
 import fs from "node:fs";
 import path from "node:path";
 
@@ -12,7 +6,7 @@ const targetUrl = process.argv[2] || "https://youtu.be/dQw4w9WgXcQ";
 
 async function main() {
   const cfgRes = await fetch(API_CONFIG_URL);
-  if (!cfgRes.ok) throw new Error("Failed to read api.txt (repository may be private or offline).");
+  if (!cfgRes.ok) throw new Error("Failed to read api.txt.");
   const apiOrigin = (await cfgRes.text()).trim().replace(/\/+$/, "");
 
   console.log(`Fetching media info for: ${targetUrl}`);

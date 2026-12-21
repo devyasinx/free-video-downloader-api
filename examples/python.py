@@ -1,10 +1,3 @@
-"""
-Universal Free Video & Audio Downloader API — Python CLI Example
-Dynamically loads the live API origin from api.txt (auto-updates if host changes!)
-Install: pip install requests
-Run:     python examples/python.py "https://youtu.be/dQw4w9WgXcQ"
-"""
-
 import re
 import sys
 from urllib.parse import quote

@@ -1,15 +1,10 @@
-/**
- * Universal Free Video & Audio Downloader API — Browser JavaScript Example
- * Automatically resolves live API origin from GitHub api.txt (Zero hardcoding!)
- */
-
 const API_CONFIG_URL = "https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt";
 let cachedOrigin = "";
 
 export async function getApiOrigin() {
   if (cachedOrigin) return cachedOrigin;
   const res = await fetch(API_CONFIG_URL, { cache: "no-store", referrerPolicy: "no-referrer" });
-  if (!res.ok) throw new Error("API config unavailable (repository may be private or offline).");
+  if (!res.ok) throw new Error("API config unavailable.");
   const origin = (await res.text()).split(/\r?\n/).map((s) => s.trim()).find((s) => /^https:\/\/[^\s]+/i.test(s));
   if (!origin) throw new Error("No valid API URL found in api.txt");
   cachedOrigin = origin.replace(/\/+$/, "");

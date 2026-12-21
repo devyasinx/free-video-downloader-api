@@ -1,8 +1,4 @@
 <?php
-/**
- * Universal Free Video & Audio Downloader API — PHP cURL Example
- * Dynamically reads live API origin from api.txt — https://devyasin.online/
- */
 
 function getApiOrigin(): string
 {
