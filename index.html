@@ -1202,16 +1202,43 @@
         }
       }
 
+      const isAudioLink = link.kind === 'audio' || isMp3 || /mp3|audio|m4a/i.test(link.label || '');
       const t0 = performance.now();
-      const crawl = startCrawl(metaEl, fillEl, false, 62, 12000, 2);
+      const crawl = startCrawl(metaEl, fillEl, isAudioLink, 62, 12000, 2);
       const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const t = ac ? setTimeout(() => ac.abort(), 65000) : null;
       try {
-        const r = await fetch(dlUrl, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac?.signal });
+        let r = await fetch(dlUrl, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac?.signal });
+        let ct = (r.headers.get('content-type') || '').toLowerCase();
+        if (!r.ok || ct.includes('text/html') || ct.includes('application/json')) {
+          await new Promise(ok => setTimeout(ok, 600));
+          r = await fetch(dlUrl, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac?.signal });
+          ct = (r.headers.get('content-type') || '').toLowerCase();
+        }
+        if ((!r.ok || ct.includes('text/html') || ct.includes('application/json')) && window._lastTargetUrl) {
+          try {
+            const apiOrigin = await resolveApiOrigin();
+            const rr = await fetch(`${apiOrigin}/ffx/${encodeURIComponent(window._lastTargetUrl)}`, { headers: { Accept: 'application/json' }, referrerPolicy: 'no-referrer', signal: ac?.signal });
+            const jd = await rr.json().catch(() => null);
+            const fresh = jd && jd.ok && Array.isArray(jd.links)
+              ? (jd.links.find(x => (isAudioLink ? (x.kind === 'audio' || !!x.mp3) : x.kind !== 'audio')) || jd.links[0])
+              : null;
+            if (fresh && fresh.url && fresh.url !== dlUrl) {
+              dlUrl = fresh.url;
+              link.url = fresh.url;
+              if (fresh.direct) {
+                if (t) clearTimeout(t);
+                runDirect(btn, metaEl, fillEl, oldMeta, dlUrl, !!fresh.mp3, !!fresh.once, crawl.stop());
+                return;
+              }
+              r = await fetch(dlUrl, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac?.signal });
+              ct = (r.headers.get('content-type') || '').toLowerCase();
+            }
+          } catch (_) {}
+        }
         if (t) clearTimeout(t);
         const ttfb = performance.now() - t0;
         const basePct = crawl.stop();
-        const ct = (r.headers.get('content-type') || '').toLowerCase();
         if (!r.ok || ct.includes('text/html') || ct.includes('application/json')) {
           fillEl.style.width = '0';
           metaEl.textContent = 'DOWNLOAD FAILED — TAP TO RETRY';
@@ -1220,12 +1247,12 @@
         }
         const total = Number(r.headers.get('content-length')) || 0;
         const isAtt = (r.headers.get('content-disposition') || '').toLowerCase().includes('attachment');
-        if (isAtt && ((total > 20971520 && ttfb < 9000) || total > 47185920)) {
+        if (isAtt && ((total > 20971520 && ttfb < 9000) || total > 47185920 || (!total && !isAudioLink))) {
           if (ac) try { ac.abort(); } catch (_) {}
           fillEl.style.width = '92%';
           metaEl.textContent = 'STARTING DOWNLOAD · 92%';
           triggerSameTab(dlUrl);
-          setTimeout(() => finishAction(btn, metaEl, fillEl, oldMeta, 'DOWNLOAD STARTED 100%'), 450);
+          setTimeout(() => finishAction(btn, metaEl, fillEl, oldMeta, 'DOWNLOAD STARTED 100%'), 500);
           return;
         }
         const reader = r.body && r.body.getReader();
@@ -1450,6 +1477,7 @@
       }
 
       inp.value = target;
+      window._lastTargetUrl = target;
       updatePasteBtn();
       setLoadingState(true);
 
