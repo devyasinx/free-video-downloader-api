@@ -782,7 +782,11 @@
   <script>
     const DEFAULT_WEB_NAME = 'FFX';
     const DEFAULT_WEB_PIC = 'https://i.ibb.co/xq6bkYkJ/1000002774.jpg';
-    const API_CONFIG_URL = 'https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt';
+    const API_CONFIG_SOURCES = [
+      'https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt',
+      'https://cdn.jsdelivr.net/gh/devyasinx/free-video-downloader-api@main/api.txt',
+      'https://api.github.com/repos/devyasinx/free-video-downloader-api/contents/api.txt'
+    ];
     let _cachedApiOrigin = '';
     let _cachedApiTs = 0;
     let _loaderTimer = null;
@@ -827,30 +831,58 @@
       }
     })();
 
+    function parseApiOriginText(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return '';
+      if (text.startsWith('{')) {
+        try {
+          const j = JSON.parse(text);
+          if (j && typeof j.content === 'string') {
+            return parseApiOriginText(atob(j.content.replace(/\s+/g, '')));
+          }
+        } catch (_) {}
+      }
+      const line = text.split(/\r?\n/).map(s => s.trim()).find(s => /^https:\/\/[^\s]+/i.test(s));
+      return line ? line.replace(/\/+$/, '') : '';
+    }
+
     async function resolveApiOrigin(force = false) {
       const now = Date.now();
       if (!force && _cachedApiOrigin && (now - _cachedApiTs) < 600000) return _cachedApiOrigin;
       const bucket = Math.floor(now / 60000);
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
-      try {
-        const res = await fetch(`${API_CONFIG_URL}?v=${bucket}`, {
-          cache: 'no-store',
-          referrerPolicy: 'no-referrer',
-          signal: ctrl?.signal
-        });
-        if (!res.ok) throw new Error('API service is currently offline or repository is private.');
-        const line = (await res.text()).split(/\r?\n/).map(s => s.trim()).find(s => /^https:\/\/[^\s]+/i.test(s));
-        if (!line) throw new Error('API endpoint is not configured in api.txt.');
-        _cachedApiOrigin = line.replace(/\/+$/, '');
-        _cachedApiTs = Date.now();
-        return _cachedApiOrigin;
-      } catch (err) {
-        if (err && err.name === 'AbortError') throw new Error('Timed out while reading api.txt config.');
-        throw err;
-      } finally {
-        if (timer) clearTimeout(timer);
+      let lastErr = null;
+      for (const base of API_CONFIG_SOURCES) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
+        try {
+          const isGhApi = base.includes('api.github.com');
+          const url = isGhApi ? base : `${base}?v=${bucket}`;
+          const res = await fetch(url, {
+            cache: 'no-store',
+            referrerPolicy: 'no-referrer',
+            headers: isGhApi ? { Accept: 'application/vnd.github+json' } : undefined,
+            signal: ctrl?.signal
+          });
+          if (!res.ok) {
+            lastErr = new Error(`HTTP ${res.status}`);
+            continue;
+          }
+          const origin = parseApiOriginText(await res.text());
+          if (origin) {
+            _cachedApiOrigin = origin;
+            _cachedApiTs = Date.now();
+            return _cachedApiOrigin;
+          }
+        } catch (err) {
+          lastErr = err;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
       }
+      if (lastErr && lastErr.name === 'AbortError') {
+        throw new Error('Timed out while reading api.txt config. Please check your internet connection.');
+      }
+      throw new Error('Could not load API endpoint from api.txt. Please check your connection and try again.');
     }
 
     function togglePreloaderSetting() {
@@ -1003,13 +1035,32 @@
       setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 500); }, 3000);
     }
 
+    function normalizeTargetUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        const host = u.hostname.toLowerCase();
+        if (host === 'youtube.com' || host.endsWith('.youtube.com')) {
+          const v = u.searchParams.get('v');
+          if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) {
+            return `https://www.youtube.com/watch?v=${v}`;
+          }
+          const list = u.searchParams.get('list') || '';
+          const mix = list.match(/^(?:RD|RDMM|RDAMVM)([A-Za-z0-9_-]{11})$/);
+          if (mix) {
+            return `https://www.youtube.com/watch?v=${mix[1]}`;
+          }
+        }
+      } catch (_) {}
+      return rawUrl;
+    }
+
     function extractUrl(raw) {
       const s = String(raw || '').trim();
       if (!s) return '';
       const full = s.match(/https?:\/\/[^\s<>"]+/i)?.[0]?.replace(/[)\]}>.,;'"]+$/, '');
-      if (full) return full;
+      if (full) return normalizeTargetUrl(full);
       const bare = s.match(/\b(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|tv|me|be|gg|co|app|watch|video|it|ph|social|world|space|live|xyz|cc|to|uk|de|fr|jp|in|bd|at|audio|ro)\/[^\s<>"]+/i)?.[0]?.replace(/[)\]}>.,;'"]+$/, '');
-      return bare ? 'https://' + bare : '';
+      return bare ? normalizeTargetUrl('https://' + bare) : '';
     }
 
     function cleanName(s) {
@@ -1392,6 +1443,12 @@
         return;
       }
 
+      if (/youtube\.com\/playlist\b/i.test(target) && !/[?&]v=[A-Za-z0-9_-]{11}/.test(target)) {
+        document.getElementById('error-msg').textContent = 'Playlist URLs without a video ID are not supported. Please paste a single video link.';
+        errorBox.style.display = 'flex';
+        return;
+      }
+
       inp.value = target;
       updatePasteBtn();
       setLoadingState(true);
@@ -1399,12 +1456,23 @@
       const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ac ? setTimeout(() => ac.abort(), 60000) : null;
       try {
-        const apiOrigin = await resolveApiOrigin();
-        const res = await fetch(`${apiOrigin}/ffx/${encodeURIComponent(target)}`, {
-          headers: { Accept: 'application/json' },
-          referrerPolicy: 'no-referrer',
-          signal: ac?.signal
-        });
+        let apiOrigin = await resolveApiOrigin();
+        let res;
+        try {
+          res = await fetch(`${apiOrigin}/ffx/${encodeURIComponent(target)}`, {
+            headers: { Accept: 'application/json' },
+            referrerPolicy: 'no-referrer',
+            signal: ac?.signal
+          });
+        } catch (netErr) {
+          if (netErr && netErr.name === 'AbortError') throw netErr;
+          apiOrigin = await resolveApiOrigin(true);
+          res = await fetch(`${apiOrigin}/ffx/${encodeURIComponent(target)}`, {
+            headers: { Accept: 'application/json' },
+            referrerPolicy: 'no-referrer',
+            signal: ac?.signal
+          });
+        }
         const data = await res.json().catch(() => null);
         if (!res.ok || !data || !data.ok) {
           throw new Error((data && data.error) || `Could not fetch media (HTTP ${res.status}).`);
