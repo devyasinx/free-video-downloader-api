@@ -12,7 +12,7 @@ A **100% Free & Unlimited All-in-One Media Downloader REST API** supporting **1,
 No API key. No signup. No credit card. No daily quota. Includes the ready-made **[`index.html`](./index.html) web app**, **instant zero-code `/link/` tester**, **1-Click Render / Vercel / Netlify deployment with custom `web-name` & `web-pic` environment branding**, **auto-syncing [`api.txt`](./api.txt)**, [`openapi.json`](./openapi.json), [`llms.txt`](./llms.txt), and multi-language code examples.
 
 <p align="center">
-  <img src="./preview.png" alt="FFX Universal Free Video Downloader Web App Preview" width="420" />
+  <img src="./preview.png" alt="FFX Universal Free Video Downloader Web App Preview" width="380" />
 </p>
 
 ---
@@ -63,7 +63,7 @@ When deploying on **Render**, **Vercel**, **Netlify**, **Railway**, or any Node/
 | **Website Name** | `web-name` *(or `WEB_NAME`)* | `MyVideoHub` | Replaces `FFX` everywhere — page `<title>`, loading screen, animated header logo, FAQ, and footer |
 | **Profile Picture / Logo** | `web-pic` *(or `WEB_PIC`)* | `https://example.com/my-avatar.jpg` | Replaces the header profile picture automatically |
 
-> **Tip for Render:** In your Render Dashboard → **Environment**, enter `web-name` (or `WEB_NAME`) in the **Key** box and your brand name in the **Value** box; enter `web-pic` (or `WEB_PIC`) in the **Key** box and any direct image URL in the **Value** box, then click **Save & Deploy**. Both `web-name`/`web-pic` and `WEB_NAME`/`WEB_PIC` are supported automatically!
+> **Tip for Render:** In your Render Dashboard → **Environment**, enter `web-name` (or `WEB_NAME`) in the **Key** box and your brand name in the **Value** box; enter `web-pic` (or `WEB_PIC`) in the **Key** box and any direct image URL in the **Value** box, then click **Save & Deploy**. Both `web-name`/`web-pic` and `WEB_NAME`/`WEB_PIC` are supported automatically.
 
 ### Hosting Settings Reference (Auto-Detected)
 
@@ -76,7 +76,7 @@ When deploying on **Render**, **Vercel**, **Netlify**, **Railway**, or any Node/
 | **Cloudflare Pages** | Automatic | Static Site | `node build.js` | Output Directory: `.` |
 | **GitHub Pages / cPanel** | [`index.html`](./index.html) | Static Site | None | Upload `index.html` + `config.js` |
 
-> **Auto-Syncing API Host (`api.txt`):** [`index.html`](./index.html) never hardcodes the API server URL. It automatically reads the active API origin from [`api.txt`](https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt). If the API ever migrates to a new host, every deployed website and app reading `api.txt` updates automatically with zero redeployment!
+> **Auto-Syncing API Host (`api.txt`):** [`index.html`](./index.html) never hardcodes the API server URL. It automatically reads the active API origin from [`api.txt`](https://raw.githubusercontent.com/devyasinx/free-video-downloader-api/main/api.txt). If the API ever migrates to a new host, every deployed website and app reading `api.txt` updates automatically with zero redeployment.
 
 ---
 
@@ -94,7 +94,7 @@ When deploying on **Render**, **Vercel**, **Netlify**, **Railway**, or any Node/
 
 | File | Description |
 | --- | --- |
-| [`index.html`](./index.html) | **Main Web App** — Single-page downloader with custom profile logo, color theme switcher, built-in **GUIDE** tab (how to download + `/link/` tester), direct in-page streaming downloads (HD Video, MP3 Audio, Photo Carousels, HD Thumbnails, Profile Pics), `web-name` / `web-pic` branding, and automatic `api.txt` endpoint sync. |
+| [`index.html`](./index.html) | **Main Web App** — Lightweight single-page downloader with custom profile logo, color theme switcher, `HOME` & `SETTINGS` tabs, direct in-page streaming downloads (HD Video, MP3 Audio, Photo Carousels, HD Thumbnails, Profile Pics), `web-name` / `web-pic` branding, and automatic `api.txt` sync. |
 | [`api.txt`](./api.txt) | **Live API Endpoint Config** — Plain-text file containing the active API Base URL. Read this file dynamically in your own frontend/apps so your site never breaks on host updates. |
 | [`build.js`](./build.js) & [`config.js`](./config.js) | **Environment Branding Builder** — Reads `web-name` / `WEB_NAME` and `web-pic` / `WEB_PIC` during static builds on Render, Vercel, Netlify, or Cloudflare Pages. |
 | [`render.yaml`](./render.yaml) | **Render Blueprint** — Auto-configures free Render Static Site deployment with `buildCommand: node build.js` and customizable `WEB_NAME` / `WEB_PIC` variables. |

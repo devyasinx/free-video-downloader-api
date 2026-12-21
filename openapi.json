@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Universal Free Video, Audio & Media Downloader API",
-    "version": "2.0.0",
+    "version": "1.0.0",
     "description": "Free and unlimited universal media downloader REST API supporting 1,400+ websites (YouTube, TikTok, Instagram, Facebook, X/Twitter, Threads, Reddit, Pinterest, Twitch Clips, Odysee, Podcasts, PeerTube, Mastodon, Wistia, and 12 profile picture platforms). No API key required. Unlimited for legitimate use; anti-spam protected.",
     "contact": {
       "name": "Dev Yasin X",

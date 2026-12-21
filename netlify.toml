@@ -1,24 +1,24 @@
 [build]
-  command = "node build.js"
-  publish = "."
+command = "node build.js"
+publish = "."
 
 [[headers]]
-  for = "/*"
-  [headers.values]
-    Referrer-Policy = "no-referrer"
+for = "/*"
+[headers.values]
+Referrer-Policy = "no-referrer"
 
 [[headers]]
-  for = "/api.txt"
-  [headers.values]
-    Access-Control-Allow-Origin = "*"
-    Cache-Control = "no-cache"
+for = "/api.txt"
+[headers.values]
+Access-Control-Allow-Origin = "*"
+Cache-Control = "no-cache"
 
 [[headers]]
-  for = "/config.js"
-  [headers.values]
-    Cache-Control = "no-cache"
+for = "/config.js"
+[headers.values]
+Cache-Control = "no-cache"
 
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+from = "/*"
+to = "/index.html"
+status = 200

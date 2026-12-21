@@ -6,9 +6,9 @@ services:
     staticPublishPath: .
     envVars:
       - key: WEB_NAME
-        value: FFX
+        value: "FFX"
       - key: WEB_PIC
-        value: https://i.ibb.co/xq6bkYkJ/1000002774.jpg
+        value: "https://i.ibb.co/xq6bkYkJ/1000002774.jpg"
     headers:
       - path: /*
         name: Referrer-Policy

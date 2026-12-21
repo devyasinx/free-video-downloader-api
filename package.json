@@ -1,6 +1,6 @@
 {
   "name": "free-video-downloader-api",
-  "version": "2.1.0",
+  "version": "1.0.0",
   "description": "Free & Unlimited Universal Video, Audio (MP3), Photo & Profile Picture Downloader Web App & API Toolkit (1,400+ Websites)",
   "main": "server.js",
   "scripts": {

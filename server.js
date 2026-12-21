@@ -12,9 +12,7 @@ function readEnv(preferredKeys, fallback) {
     const exact = process.env[key];
     if (typeof exact === "string" && exact.trim()) return exact.trim();
   }
-  const lowered = new Map(
-    Object.entries(process.env).map(([k, v]) => [k.toLowerCase(), v])
-  );
+  const lowered = new Map(Object.entries(process.env).map(([k, v]) => [k.toLowerCase(), v]));
   for (const key of preferredKeys) {
     const val = lowered.get(key.toLowerCase());
     if (typeof val === "string" && val.trim()) return val.trim();
@@ -24,23 +22,13 @@ function readEnv(preferredKeys, fallback) {
 
 function getRuntimeConfig() {
   return {
-    webName: readEnv(
-      ["web-name", "WEB_NAME", "web_name", "SITE_NAME", "site-name"],
-      DEFAULT_WEB_NAME
-    ),
-    webPic: readEnv(
-      ["web-pic", "WEB_PIC", "web_pic", "PROFILE_PIC", "profile-pic"],
-      DEFAULT_WEB_PIC
-    ),
+    webName: readEnv(["web-name", "WEB_NAME", "web_name", "SITE_NAME", "site-name"], DEFAULT_WEB_NAME),
+    webPic: readEnv(["web-pic", "WEB_PIC", "web_pic", "PROFILE_PIC", "profile-pic"], DEFAULT_WEB_PIC),
   };
 }
 
 function escHtml(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 function renderIndexHtml() {
@@ -48,14 +36,10 @@ function renderIndexHtml() {
   let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escHtml(cfg.webName)}</title>`);
   if (/^https?:\/\//i.test(cfg.webPic)) {
-    html = html.replace(
-      /(<img\s+id="header-logo-img"\s+src=")[^"]*(")/i,
-      `$1${escHtml(cfg.webPic)}$2`
-    );
+    html = html.replace(/(<img\s+id="header-logo-img"\s+src=")[^"]*(")/i, `$1${escHtml(cfg.webPic)}$2`);
   }
   const inlineCfg = `<script>window.__SITE_CONFIG__=${JSON.stringify(cfg).replace(/</g, "\\u003c")};</script>`;
-  html = html.replace('<script src="./config.js"></script>', inlineCfg);
-  return html;
+  return html.replace('<script src="./config.js"></script>', inlineCfg);
 }
 
 const MIME = {
@@ -73,12 +57,7 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
-const ALLOWED_FILES = new Set([
-  "api.txt",
-  "llms.txt",
-  "openapi.json",
-  "preview.png",
-]);
+const ALLOWED_FILES = new Set(["api.txt", "llms.txt", "openapi.json", "preview.png"]);
 
 http
   .createServer((req, res) => {
@@ -98,13 +77,12 @@ http
 
     if (target === "index.html" || !ALLOWED_FILES.has(target)) {
       try {
-        const html = renderIndexHtml();
         res.writeHead(200, {
           "Content-Type": MIME[".html"],
           "Cache-Control": "no-cache",
           "Referrer-Policy": "no-referrer",
         });
-        res.end(html);
+        res.end(renderIndexHtml());
       } catch (_) {
         res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
         res.end("Failed to load index.html");
@@ -134,5 +112,5 @@ http
   })
   .listen(PORT, "0.0.0.0", () => {
     const cfg = getRuntimeConfig();
-    console.log(`${cfg.webName} Video Downloader running on http://0.0.0.0:${PORT}`);
+    console.log(`${cfg.webName} running on http://0.0.0.0:${PORT}`);
   });

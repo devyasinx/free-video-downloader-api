@@ -35,7 +35,7 @@
 
 ## Repository Files
 - [README.md](./README.md): Complete documentation, instant `/link/` quick-test examples, 1-click deploy buttons, `web-name` & `web-pic` environment branding guide, examples, supported platforms, and fair-use policy.
-- [index.html](./index.html): Main standalone web application preserving original design & profile logo, with built-in GUIDE tab and automatic `api.txt` endpoint sync.
+- [index.html](./index.html): Lightweight standalone web application with `HOME` and `SETTINGS` tabs, custom profile logo, and automatic `api.txt` endpoint sync.
 - [api.txt](./api.txt): Live API Base URL configuration file.
 - [build.js](./build.js), [config.js](./config.js), [render.yaml](./render.yaml), [package.json](./package.json), [server.js](./server.js), [vercel.json](./vercel.json), [netlify.toml](./netlify.toml): Auto-deploy & environment-branding configs.
 - [openapi.json](./openapi.json): OpenAPI 3.0.3 machine-readable REST specification.
