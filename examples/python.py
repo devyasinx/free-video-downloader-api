@@ -1,0 +1,61 @@
+"""
+Universal Free Video & Audio Downloader API — Python CLI Example
+Install: pip install requests
+Run:     python examples/python.py "https://youtu.be/dQw4w9WgXcQ"
+"""
+
+import re
+import sys
+from urllib.parse import quote
+import requests
+
+API_BASE = "https://crrvvh33-hteeg.hf.space/ffx/"
+
+
+def sanitize_filename(name: str, fallback: str = "media") -> str:
+    cleaned = re.sub(r'[\\/:*?"<>|\r\n\t]+', " ", name or "")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .")[:60]
+    return cleaned or fallback
+
+
+def fetch_and_download(target_url: str) -> None:
+    print(f"Fetching: {target_url}")
+    res = requests.get(
+        API_BASE + quote(target_url.strip(), safe=""),
+        headers={"Accept": "application/json"},
+        timeout=60,
+    )
+    data = res.json()
+
+    if not res.ok or not data.get("ok"):
+        raise RuntimeError(data.get("error") or f"API failed with HTTP {res.status_code}")
+
+    title = data.get("caption") or data.get("author") or "media"
+    print(f"Title : {title}")
+    print(f"Type  : {data.get('type')}")
+
+    links = data.get("links") or []
+    slides = data.get("slides") or []
+    dl_url = data.get("best") or (links[0]["url"] if links else (slides[0]["url"] if slides else ""))
+    if not dl_url:
+        raise RuntimeError("No downloadable URL returned.")
+
+    ext = "jpg" if data.get("type") == "photos" else "mp4"
+    filename = f"{sanitize_filename(title)}.{ext}"
+    print(f"Saving -> {filename}")
+
+    with requests.get(dl_url, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        total = 0
+        with open(filename, "wb") as f:
+            for chunk in r.iter_content(chunk_size=65536):
+                if chunk:
+                    f.write(chunk)
+                    total += len(chunk)
+
+    print(f"Done! Saved {total / (1024 * 1024):.2f} MB -> {filename}")
+
+
+if __name__ == "__main__":
+    url = sys.argv[1] if len(sys.argv) > 1 else "https://youtu.be/dQw4w9WgXcQ"
+    fetch_and_download(url)
